@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Workouts">
@@ -25,6 +25,9 @@
     --green: #4af0a2;
     --green-dim: rgba(74,240,162,0.08);
     --green-border: rgba(74,240,162,0.3);
+    --pink: #f04a8c;
+    --pink-dim: rgba(240,74,140,0.08);
+    --pink-border: rgba(240,74,140,0.3);
     --radius: 12px;
     --radius-sm: 8px;
     --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
@@ -32,27 +35,47 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overscroll-behavior: none; }
 
-  .app { max-width: 480px; margin: 0 auto; padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 32px); }
+  .app { max-width: 480px; margin: 0 auto; padding: env(safe-area-inset-top, 16px) 16px 8px; min-height: 100vh; display: flex; flex-direction: column; }
+  .content { flex: 1; padding-bottom: 90px; }
 
   /* Header */
-  .header { padding: 20px 0 24px; }
+  .header { padding: 8px 0 20px; }
   .header-eyebrow { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
-  .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
-  .header-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+  .header-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+
+  /* Tab bar (bottom nav) */
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    max-width: 480px; margin: 0 auto;
+    background: rgba(15,15,15,0.92); backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 8px calc(env(safe-area-inset-bottom, 8px) + 8px);
+    gap: 4px;
+    z-index: 100;
+  }
+  .tab-btn {
+    flex: 1; text-align: center; padding: 8px 4px; border-radius: var(--radius-sm);
+    cursor: pointer; -webkit-user-select: none; user-select: none;
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    transition: color 0.15s, background 0.15s;
+  }
+  .tab-btn.active { color: var(--accent); background: var(--accent-dim); }
+  .tab-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
 
   /* Section label */
-  .slabel { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); font-weight: 600; margin-bottom: 10px; margin-top: 24px; }
+  .slabel { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); font-weight: 600; margin-bottom: 10px; margin-top: 22px; }
+  .slabel:first-child { margin-top: 0; }
 
   /* Set cards */
   .sets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .set-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-    -webkit-user-select: none; user-select: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    -webkit-user-select: none; user-select: none; position: relative;
   }
   .set-card:active { opacity: 0.8; }
   .set-card.active { border-color: var(--accent-border); background: var(--accent-dim); }
@@ -60,27 +83,26 @@
   .set-card-sub { font-size: 12px; color: var(--text2); }
   .set-card-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-bottom: 10px; opacity: 0; transition: opacity 0.15s; }
   .set-card.active .set-card-dot { opacity: 1; }
+  .suggest-badge {
+    position: absolute; top: 10px; right: 10px; font-size: 9px; font-weight: 700;
+    color: var(--bg); background: var(--accent); padding: 2px 6px; border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
 
   /* Option pills */
   .opts-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .opt-pill {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px 6px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 6px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s;
     -webkit-user-select: none; user-select: none;
   }
   .opt-pill:active { opacity: 0.8; }
   .opt-pill.active { border-color: var(--accent-border); background: var(--accent-dim); }
   .opt-pill.dim { opacity: 0.25; pointer-events: none; }
   .opt-pill-label { font-size: 12px; font-weight: 600; color: var(--text); }
-  .opt-pill-sub { font-size: 10px; color: var(--text2); margin-top: 2px; }
 
   /* Hint */
-  .hint { font-size: 12px; color: var(--text3); padding: 12px 0; }
+  .hint { font-size: 12px; color: var(--text3); padding: 10px 0; }
 
   /* Panel */
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 4px; }
@@ -92,18 +114,18 @@
   .ptag.accent { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-border); }
 
   /* Warmup */
-  .warmup { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+  .warmup { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface2); }
   .warmup-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
   .warmup-pills { display: flex; flex-wrap: wrap; gap: 5px; }
   .wu-pill { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--surface); color: var(--text2); border: 1px solid var(--border); }
 
   /* Block label */
-  .block-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); font-weight: 600; padding: 14px 16px 8px; }
+  .block-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); font-weight: 600; padding: 12px 16px 6px; }
 
   /* Exercise row */
   .ex-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--border); }
   .ex-group-pill {
-    font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase;
+    font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase;
     padding: 3px 7px; border-radius: 20px; font-weight: 600;
     white-space: nowrap; flex-shrink: 0;
     background: var(--surface2); color: var(--text3); border: 1px solid var(--border);
@@ -113,41 +135,134 @@
   .ex-body { flex: 1; min-width: 0; }
   .ex-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ex-det { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .ex-row.selectable { cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .ex-row.selectable:active { background: var(--surface2); }
+  .ex-check {
+    width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: transparent; transition: all 0.15s;
+  }
+  .ex-row.checked .ex-check { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  /* Personalised tab */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text3); }
+  .empty-state-title { font-size: 14px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+  .empty-state-sub { font-size: 12px; color: var(--text3); }
+  .slot-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .slot-row:first-child { border-top: none; }
+  .slot-group { width: 50px; flex-shrink: 0; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--text3); }
+  .slot-group.filled { color: var(--accent); }
+  .slot-content { flex: 1; min-width: 0; }
+  .slot-empty { font-size: 13px; color: var(--text3); font-style: italic; }
+  .slot-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .slot-det { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .slot-remove { font-size: 18px; color: var(--text3); padding: 4px 8px; cursor: pointer; flex-shrink: 0; }
+
+  /* Equipment / muscle group section browser (All Exercises tab) */
+  .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 20px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text2);
+    cursor: pointer; -webkit-user-select: none; user-select: none; white-space: nowrap;
+  }
+  .filter-chip.active { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
+
+  .lib-section-title { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: capitalize; padding: 14px 4px 6px; }
+  .lib-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+  .add-btn-row { padding: 14px 16px; border-top: 1px solid var(--border); }
+  .add-btn {
+    width: 100%; padding: 11px; border-radius: var(--radius-sm); text-align: center;
+    font-size: 13px; font-weight: 600; cursor: pointer; -webkit-user-select: none; user-select: none;
+    background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border);
+  }
+  .add-btn:active { opacity: 0.8; }
+  .add-btn.disabled { opacity: 0.3; pointer-events: none; }
+
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--accent); color: var(--bg); font-size: 12px; font-weight: 700;
+    padding: 9px 18px; border-radius: 20px; opacity: 0; transition: all 0.25s;
+    pointer-events: none; z-index: 200; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="header">
-    <div class="header-eyebrow">Set A · Fat loss &amp; toning</div>
-    <div class="header-title">Workouts</div>
-    <div class="header-sub">Pick a zone, pick a session.</div>
+  <div class="content">
+
+    <!-- SESSIONS VIEW -->
+    <div class="view active" id="view-sessions">
+      <div class="header">
+        <div class="header-eyebrow">Set A · Fat loss &amp; toning</div>
+        <div class="header-title">Workouts</div>
+      </div>
+      <div class="slabel">Equipment zone</div>
+      <div class="sets-grid" id="setsGrid"></div>
+      <div class="slabel">Session</div>
+      <div class="opts-row" id="optsRow"></div>
+      <div class="hint" id="hintText">Select an equipment zone above.</div>
+      <div id="panel"></div>
+    </div>
+
+    <!-- PERSONALISED VIEW -->
+    <div class="view" id="view-personalised">
+      <div class="header">
+        <div class="header-eyebrow">Build your own</div>
+        <div class="header-title">Personalised</div>
+      </div>
+      <div id="personalisedContent"></div>
+    </div>
+
+    <!-- ALL EXERCISES VIEW -->
+    <div class="view" id="view-library">
+      <div class="header">
+        <div class="header-eyebrow">Browse all</div>
+        <div class="header-title">Exercises</div>
+      </div>
+      <div class="filter-row" id="equipFilterRow"></div>
+      <div class="filter-row" id="groupFilterRow"></div>
+      <div id="libraryContent" style="margin-top:14px;"></div>
+    </div>
+
   </div>
 
-  <div class="slabel">Equipment zone</div>
-  <div class="sets-grid" id="setsGrid"></div>
-
-  <div class="slabel">Session</div>
-  <div class="opts-row" id="optsRow"></div>
-  <div class="hint" id="hintText">Select an equipment zone above.</div>
-
-  <div id="panel"></div>
+  <div class="tabbar">
+    <div class="tab-btn active" data-view="sessions"><span class="tab-icon">&#9654;</span>Sessions</div>
+    <div class="tab-btn" data-view="personalised"><span class="tab-icon">&#9733;</span>Personalised</div>
+    <div class="tab-btn" data-view="library"><span class="tab-icon">&#9776;</span>All Exercises</div>
+  </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
+// ===== MASTER EXERCISE DATABASE =====
+// Rep ranges are recommendations only, not prescriptive.
+// Mixed ranges per current hypertrophy literature: proximity to failure matters more
+// than exact rep count. Heavier (5-6) sessions paired with moderate (8-12) sessions.
+
 var WU = [
   '3 min light cardio', 'Hip circles × 10', 'Leg swings × 10',
   'Shoulder CARs × 8', 'Bodyweight squat × 10', 'Arm swings × 10',
   'Cat-cow × 8', 'Inchworm × 5'
 ];
 
+// Pairing structure: Set 1+3 share muscle groups across the week, Set 2+4 share.
+// Suggested weekly order alternates pairs so each muscle group gets ~2x/week frequency.
+var PAIRS = { 1: 3, 3: 1, 2: 4, 4: 2 };
+var SUGGESTED_ORDER = [1, 2, 3, 4]; // Mon-Thu pattern, Set1, Set2, Set3, Set4
+
 var DATA = [
   { id:1, title:'Set 1', sub:'Barbell-led', opts:[
-    { label:'1A', moveType:'Timed · 40s on / 20s off × 3 rounds',
+    { label:'1A', moveType:'Timed · 40s on / 20s off × 3',
       strength:[
-        {name:'Barbell Bench Press', det:'4 × 6–8', group:'chest'},
-        {name:'Barbell Bent-over Row', det:'4 × 6–8', group:'back'},
-        {name:'EZ-Bar Curl', det:'3 × 10–12', group:'arms'},
-        {name:'Barbell Back Squat', det:'4 × 6–8', group:'legs'}
+        {id:'s1a-c', name:'Barbell Bench Press', det:'4 × 6–8', group:'chest', equip:'barbell'},
+        {id:'s1a-b', name:'Barbell Bent-over Row', det:'4 × 6–8', group:'back', equip:'barbell'},
+        {id:'s1a-a', name:'EZ-Bar Curl', det:'3 × 10–12', group:'arms', equip:'barbell'},
+        {id:'s1a-l', name:'Barbell Back Squat', det:'4 × 6–8', group:'legs', equip:'barbell'}
       ],
       movement:[
         {name:'Burpee', det:'40 secs', tag:'h'},
@@ -157,10 +272,10 @@ var DATA = [
     },
     { label:'1B', moveType:'AMRAP · 3 rounds',
       strength:[
-        {name:'Barbell Incline Bench Press', det:'4 × 8–10', group:'chest'},
-        {name:'Barbell Pendlay Row', det:'4 × 8–10', group:'back'},
-        {name:'EZ-Bar Overhead Triceps Extension', det:'3 × 12', group:'arms'},
-        {name:'Barbell Romanian Deadlift', det:'4 × 8', group:'legs'}
+        {id:'s1b-c', name:'Barbell Incline Bench Press', det:'4 × 8–10', group:'chest', equip:'barbell'},
+        {id:'s1b-b', name:'Barbell Pendlay Row', det:'4 × 8–10', group:'back', equip:'barbell'},
+        {id:'s1b-a', name:'EZ-Bar Overhead Triceps Extension', det:'3 × 10–12', group:'arms', equip:'barbell'},
+        {id:'s1b-l', name:'Barbell Romanian Deadlift', det:'4 × 8–10', group:'legs', equip:'barbell'}
       ],
       movement:[
         {name:'Jump Squat', det:'12 reps', tag:'h'},
@@ -168,12 +283,12 @@ var DATA = [
         {name:'Rower', det:'150m sprint', tag:'c'}
       ]
     },
-    { label:'1C', moveType:'Timed · 45s on / 15s off × 3 rounds',
+    { label:'1C', moveType:'Timed · 45s on / 15s off × 3',
       strength:[
-        {name:'Barbell Close-grip Bench Press', det:'4 × 8', group:'chest'},
-        {name:'Barbell Sumo Deadlift', det:'4 × 5–6', group:'back'},
-        {name:'EZ-Bar Preacher Curl', det:'3 × 12', group:'arms'},
-        {name:'Barbell Front Squat', det:'4 × 6', group:'legs'}
+        {id:'s1c-c', name:'Barbell Close-grip Bench Press', det:'4 × 8–10', group:'chest', equip:'barbell'},
+        {id:'s1c-b', name:'Barbell Sumo Deadlift', det:'4 × 5–6', group:'back', equip:'barbell'},
+        {id:'s1c-a', name:'EZ-Bar Preacher Curl', det:'3 × 10–12', group:'arms', equip:'barbell'},
+        {id:'s1c-l', name:'Barbell Front Squat', det:'4 × 6–8', group:'legs', equip:'barbell'}
       ],
       movement:[
         {name:'Box Jump', det:'45 secs', tag:'h'},
@@ -183,10 +298,10 @@ var DATA = [
     },
     { label:'1D', moveType:'AMRAP · 4 rounds',
       strength:[
-        {name:'Barbell Floor Press', det:'4 × 10', group:'chest'},
-        {name:'Barbell Good Morning', det:'3 × 10', group:'back'},
-        {name:'EZ-Bar Pull-over', det:'3 × 12', group:'arms'},
-        {name:'Barbell Reverse Lunge', det:'3 × 10 each side', group:'legs'}
+        {id:'s1d-c', name:'Barbell Floor Press', det:'4 × 8–10', group:'chest', equip:'barbell'},
+        {id:'s1d-b', name:'Barbell Good Morning', det:'3 × 10–12', group:'back', equip:'barbell'},
+        {id:'s1d-a', name:'EZ-Bar Pull-over', det:'3 × 10–12', group:'arms', equip:'barbell'},
+        {id:'s1d-l', name:'Barbell Reverse Lunge', det:'3 × 10 each side', group:'legs', equip:'barbell'}
       ],
       movement:[
         {name:'Explosive Push-up', det:'10 reps', tag:'h'},
@@ -196,12 +311,12 @@ var DATA = [
     }
   ]},
   { id:2, title:'Set 2', sub:'Cable-led', opts:[
-    { label:'2A', moveType:'Timed · 40s on / 20s off × 3 rounds',
+    { label:'2A', moveType:'Timed · 40s on / 20s off × 3',
       strength:[
-        {name:'Cable Fly', det:'4 × 12–15', group:'chest'},
-        {name:'Cable Seated Row', det:'4 × 10–12', group:'back'},
-        {name:'Cable Biceps Curl', det:'3 × 12', group:'arms'},
-        {name:'Cable Pull-through', det:'4 × 15', group:'legs'}
+        {id:'s2a-c', name:'Cable Fly', det:'3 × 12–15', group:'chest', equip:'cable'},
+        {id:'s2a-b', name:'Cable Seated Row', det:'4 × 8–10', group:'back', equip:'cable'},
+        {id:'s2a-a', name:'Cable Biceps Curl', det:'3 × 10–12', group:'arms', equip:'cable'},
+        {id:'s2a-l', name:'Cable Pull-through', det:'4 × 12–15', group:'legs', equip:'cable'}
       ],
       movement:[
         {name:'Burpee', det:'40 secs', tag:'h'},
@@ -211,10 +326,10 @@ var DATA = [
     },
     { label:'2B', moveType:'AMRAP · 3 rounds',
       strength:[
-        {name:'Cable Chest Press', det:'4 × 10–12', group:'chest'},
-        {name:'Cable Lat Pulldown', det:'4 × 10–12', group:'back'},
-        {name:'Triceps Pushdown', det:'3 × 15', group:'arms'},
-        {name:'Cable Romanian Deadlift', det:'4 × 10', group:'legs'}
+        {id:'s2b-c', name:'Cable Chest Press', det:'4 × 8–10', group:'chest', equip:'cable'},
+        {id:'s2b-b', name:'Cable Lat Pulldown', det:'4 × 8–10', group:'back', equip:'cable'},
+        {id:'s2b-a', name:'Triceps Pushdown', det:'3 × 12–15', group:'arms', equip:'cable'},
+        {id:'s2b-l', name:'Cable Romanian Deadlift', det:'4 × 8–10', group:'legs', equip:'cable'}
       ],
       movement:[
         {name:'Jump Squat', det:'12 reps', tag:'h'},
@@ -222,12 +337,12 @@ var DATA = [
         {name:'Stationary Bike Sprint', det:'30 secs', tag:'c'}
       ]
     },
-    { label:'2C', moveType:'Timed · 45s on / 15s off × 3 rounds',
+    { label:'2C', moveType:'Timed · 45s on / 15s off × 3',
       strength:[
-        {name:'Cable Incline Fly', det:'4 × 12', group:'chest'},
-        {name:'Face Pull with External Rotation', det:'4 × 15', group:'back'},
-        {name:'Cable Overhead Triceps Extension', det:'3 × 12', group:'arms'},
-        {name:'Cable Squat', det:'4 × 12', group:'legs'}
+        {id:'s2c-c', name:'Cable Incline Fly', det:'3 × 12–15', group:'chest', equip:'cable'},
+        {id:'s2c-b', name:'Face Pull with External Rotation', det:'4 × 12–15', group:'back', equip:'cable'},
+        {id:'s2c-a', name:'Cable Overhead Triceps Extension', det:'3 × 10–12', group:'arms', equip:'cable'},
+        {id:'s2c-l', name:'Cable Squat', det:'4 × 10–12', group:'legs', equip:'cable'}
       ],
       movement:[
         {name:'Treadmill Sprint', det:'45 secs', tag:'c'},
@@ -237,10 +352,10 @@ var DATA = [
     },
     { label:'2D', moveType:'AMRAP · 4 rounds',
       strength:[
-        {name:'Cable Crossover', det:'4 × 15', group:'chest'},
-        {name:'Cable Single-arm Row', det:'4 × 10 each side', group:'back'},
-        {name:'Cable Hammer Curl', det:'3 × 12', group:'arms'},
-        {name:'Cable Reverse Lunge', det:'3 × 10 each side', group:'legs'}
+        {id:'s2d-c', name:'Cable Crossover', det:'3 × 12–15', group:'chest', equip:'cable'},
+        {id:'s2d-b', name:'Cable Single-arm Row', det:'4 × 8–10 each side', group:'back', equip:'cable'},
+        {id:'s2d-a', name:'Cable Hammer Curl', det:'3 × 10–12', group:'arms', equip:'cable'},
+        {id:'s2d-l', name:'Cable Reverse Lunge', det:'3 × 10 each side', group:'legs', equip:'cable'}
       ],
       movement:[
         {name:'Jump Lunge', det:'10 each side', tag:'h'},
@@ -250,12 +365,12 @@ var DATA = [
     }
   ]},
   { id:3, title:'Set 3', sub:'Kettlebell-led', opts:[
-    { label:'3A', moveType:'Timed · 40s on / 20s off × 3 rounds',
+    { label:'3A', moveType:'Timed · 40s on / 20s off × 3',
       strength:[
-        {name:'Barbell Bench Press', det:'4 × 8–10', group:'chest'},
-        {name:'Kettlebell Single-arm Row', det:'4 × 10 each side', group:'back'},
-        {name:'Kettlebell Curl', det:'3 × 12', group:'arms'},
-        {name:'Kettlebell Goblet Squat', det:'4 × 12', group:'legs'}
+        {id:'s3a-c', name:'Barbell Bench Press', det:'4 × 8–10', group:'chest', equip:'barbell'},
+        {id:'s3a-b', name:'Kettlebell Single-arm Row', det:'4 × 8–10 each side', group:'back', equip:'kettlebell'},
+        {id:'s3a-a', name:'Kettlebell Curl', det:'3 × 10–12', group:'arms', equip:'kettlebell'},
+        {id:'s3a-l', name:'Kettlebell Goblet Squat', det:'4 × 10–12', group:'legs', equip:'kettlebell'}
       ],
       movement:[
         {name:'Kettlebell Swing', det:'40 secs', tag:'h'},
@@ -265,10 +380,10 @@ var DATA = [
     },
     { label:'3B', moveType:'AMRAP · 3 rounds',
       strength:[
-        {name:'Cable Chest Press', det:'4 × 10–12', group:'chest'},
-        {name:'Kettlebell Deadlift', det:'4 × 8', group:'back'},
-        {name:'Kettlebell Overhead Triceps Extension', det:'3 × 12', group:'arms'},
-        {name:'Kettlebell Sumo Deadlift', det:'4 × 10', group:'legs'}
+        {id:'s3b-c', name:'Cable Chest Press', det:'4 × 8–10', group:'chest', equip:'cable'},
+        {id:'s3b-b', name:'Kettlebell Deadlift', det:'4 × 6–8', group:'back', equip:'kettlebell'},
+        {id:'s3b-a', name:'Kettlebell Overhead Triceps Extension', det:'3 × 10–12', group:'arms', equip:'kettlebell'},
+        {id:'s3b-l', name:'Kettlebell Sumo Deadlift', det:'4 × 8–10', group:'legs', equip:'kettlebell'}
       ],
       movement:[
         {name:'Kettlebell Swing', det:'15 reps', tag:'h'},
@@ -276,12 +391,12 @@ var DATA = [
         {name:'Rower', det:'200m sprint', tag:'c'}
       ]
     },
-    { label:'3C', moveType:'Timed · 45s on / 15s off × 3 rounds',
+    { label:'3C', moveType:'Timed · 45s on / 15s off × 3',
       strength:[
-        {name:'Cable Incline Fly', det:'4 × 12', group:'chest'},
-        {name:'Kettlebell Single-arm Swing', det:'4 × 10 each side', group:'back'},
-        {name:'Kettlebell Hammer Curl', det:'3 × 12', group:'arms'},
-        {name:'Kettlebell Romanian Deadlift', det:'4 × 10', group:'legs'}
+        {id:'s3c-c', name:'Cable Incline Fly', det:'3 × 12–15', group:'chest', equip:'cable'},
+        {id:'s3c-b', name:'Kettlebell Single-arm Swing', det:'4 × 10 each side', group:'back', equip:'kettlebell'},
+        {id:'s3c-a', name:'Kettlebell Hammer Curl', det:'3 × 10–12', group:'arms', equip:'kettlebell'},
+        {id:'s3c-l', name:'Kettlebell Romanian Deadlift', det:'4 × 8–10', group:'legs', equip:'kettlebell'}
       ],
       movement:[
         {name:'Kettlebell Swing', det:'45 secs', tag:'h'},
@@ -291,10 +406,10 @@ var DATA = [
     },
     { label:'3D', moveType:'AMRAP · 4 rounds',
       strength:[
-        {name:'Barbell Floor Press', det:'4 × 10', group:'chest'},
-        {name:'Kettlebell Bent-over Row', det:'4 × 10', group:'back'},
-        {name:'Kettlebell Concentration Curl', det:'3 × 12 each side', group:'arms'},
-        {name:'Kettlebell Front Squat', det:'4 × 10', group:'legs'}
+        {id:'s3d-c', name:'Barbell Floor Press', det:'4 × 8–10', group:'chest', equip:'barbell'},
+        {id:'s3d-b', name:'Kettlebell Bent-over Row', det:'4 × 8–10', group:'back', equip:'kettlebell'},
+        {id:'s3d-a', name:'Kettlebell Concentration Curl', det:'3 × 10–12 each side', group:'arms', equip:'kettlebell'},
+        {id:'s3d-l', name:'Kettlebell Front Squat', det:'4 × 8–10', group:'legs', equip:'kettlebell'}
       ],
       movement:[
         {name:'Kettlebell Swing', det:'15 reps', tag:'h'},
@@ -304,12 +419,12 @@ var DATA = [
     }
   ]},
   { id:4, title:'Set 4', sub:'Dumbbell-led', opts:[
-    { label:'4A', moveType:'Timed · 40s on / 20s off × 3 rounds',
+    { label:'4A', moveType:'Timed · 40s on / 20s off × 3',
       strength:[
-        {name:'Dumbbell Bench Press', det:'4 × 8–10', group:'chest'},
-        {name:'Dumbbell Bent-over Row', det:'4 × 10', group:'back'},
-        {name:'Dumbbell Biceps Curl', det:'3 × 12', group:'arms'},
-        {name:'Dumbbell Romanian Deadlift', det:'4 × 10', group:'legs'}
+        {id:'s4a-c', name:'Dumbbell Bench Press', det:'4 × 8–10', group:'chest', equip:'dumbbell'},
+        {id:'s4a-b', name:'Dumbbell Bent-over Row', det:'4 × 8–10', group:'back', equip:'dumbbell'},
+        {id:'s4a-a', name:'Dumbbell Biceps Curl', det:'3 × 10–12', group:'arms', equip:'dumbbell'},
+        {id:'s4a-l', name:'Dumbbell Romanian Deadlift', det:'4 × 8–10', group:'legs', equip:'dumbbell'}
       ],
       movement:[
         {name:'Dumbbell Thruster', det:'40 secs', tag:'h'},
@@ -319,10 +434,10 @@ var DATA = [
     },
     { label:'4B', moveType:'AMRAP · 3 rounds',
       strength:[
-        {name:'Dumbbell Incline Press', det:'4 × 10', group:'chest'},
-        {name:'Dumbbell Single-arm Row', det:'4 × 10 each side', group:'back'},
-        {name:'Dumbbell Overhead Triceps Extension', det:'3 × 12', group:'arms'},
-        {name:'Dumbbell Reverse Lunge', det:'3 × 10 each side', group:'legs'}
+        {id:'s4b-c', name:'Dumbbell Incline Press', det:'4 × 8–10', group:'chest', equip:'dumbbell'},
+        {id:'s4b-b', name:'Dumbbell Single-arm Row', det:'4 × 8–10 each side', group:'back', equip:'dumbbell'},
+        {id:'s4b-a', name:'Dumbbell Overhead Triceps Extension', det:'3 × 10–12', group:'arms', equip:'dumbbell'},
+        {id:'s4b-l', name:'Dumbbell Reverse Lunge', det:'3 × 10 each side', group:'legs', equip:'dumbbell'}
       ],
       movement:[
         {name:'Dumbbell Thruster', det:'12 reps', tag:'h'},
@@ -330,12 +445,12 @@ var DATA = [
         {name:'Treadmill Run', det:'90 secs @ 80%', tag:'c'}
       ]
     },
-    { label:'4C', moveType:'Timed · 45s on / 15s off × 3 rounds',
+    { label:'4C', moveType:'Timed · 45s on / 15s off × 3',
       strength:[
-        {name:'Dumbbell Fly', det:'4 × 12', group:'chest'},
-        {name:'Dumbbell Romanian Deadlift', det:'4 × 10', group:'back'},
-        {name:'Dumbbell Hammer Curl', det:'3 × 12', group:'arms'},
-        {name:'Dumbbell Goblet Squat', det:'4 × 15', group:'legs'}
+        {id:'s4c-c', name:'Dumbbell Fly', det:'3 × 12–15', group:'chest', equip:'dumbbell'},
+        {id:'s4c-b', name:'Dumbbell Romanian Deadlift', det:'4 × 8–10', group:'back', equip:'dumbbell'},
+        {id:'s4c-a', name:'Dumbbell Hammer Curl', det:'3 × 10–12', group:'arms', equip:'dumbbell'},
+        {id:'s4c-l', name:'Dumbbell Goblet Squat', det:'4 × 12–15', group:'legs', equip:'dumbbell'}
       ],
       movement:[
         {name:'Mountain Climber', det:'45 secs', tag:'h'},
@@ -345,10 +460,10 @@ var DATA = [
     },
     { label:'4D', moveType:'AMRAP · 4 rounds',
       strength:[
-        {name:'Dumbbell Pullover', det:'4 × 12', group:'chest'},
-        {name:'Dumbbell Face Pull', det:'4 × 15', group:'back'},
-        {name:'Dumbbell Concentration Curl', det:'3 × 12 each side', group:'arms'},
-        {name:'Dumbbell Step-up', det:'3 × 12 each side', group:'legs'}
+        {id:'s4d-c', name:'Dumbbell Pullover', det:'4 × 10–12', group:'chest', equip:'dumbbell'},
+        {id:'s4d-b', name:'Dumbbell Face Pull', det:'4 × 12–15', group:'back', equip:'dumbbell'},
+        {id:'s4d-a', name:'Dumbbell Concentration Curl', det:'3 × 10–12 each side', group:'arms', equip:'dumbbell'},
+        {id:'s4d-l', name:'Dumbbell Step-up', det:'3 × 10 each side', group:'legs', equip:'dumbbell'}
       ],
       movement:[
         {name:'Jump Lunge', det:'10 each side', tag:'h'},
@@ -359,16 +474,63 @@ var DATA = [
   ]}
 ];
 
-var activeSet = null, activeOpt = null;
+// Flatten all strength exercises into a single deduplicated library for the "All Exercises" tab
+function buildLibrary(){
+  var seen = {};
+  var lib = [];
+  DATA.forEach(function(set){
+    set.opts.forEach(function(opt){
+      opt.strength.forEach(function(ex){
+        var key = ex.name;
+        if(!seen[key]){
+          seen[key] = true;
+          lib.push({ name: ex.name, det: ex.det, group: ex.group, equip: ex.equip, id: ex.name.replace(/[^a-zA-Z0-9]/g,'-') });
+        }
+      });
+    });
+  });
+  return lib;
+}
 
-function renderSets() {
+</script>
+<script>
+// ===== STATE =====
+var activeSet = null, activeOpt = null;
+var personalised = { chest: null, back: null, arms: null, legs: null };
+var libEquipFilter = 'all';
+var libGroupFilter = 'all';
+var LIBRARY = buildLibrary();
+
+// ===== TAB NAVIGATION =====
+document.querySelectorAll('.tab-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    if(btn.dataset.view === 'personalised') renderPersonalised();
+    if(btn.dataset.view === 'library') renderLibrary();
+  });
+});
+
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 1400);
+}
+
+// ===== SESSIONS VIEW =====
+function renderSets(){
   var grid = document.getElementById('setsGrid');
   grid.innerHTML = '';
-  DATA.forEach(function(s) {
+  // suggested next set = pair partner of last not done... simplified: highlight first two as suggested order start
+  DATA.forEach(function(s){
     var el = document.createElement('div');
     el.className = 'set-card' + (activeSet === s.id ? ' active' : '');
-    el.innerHTML = '<div class="set-card-dot"></div><div class="set-card-title">' + s.title + '</div><div class="set-card-sub">' + s.sub + '</div>';
-    el.addEventListener('click', function() {
+    var badge = (s.id === SUGGESTED_ORDER[0]) ? '<span class="suggest-badge">TODAY</span>' : '';
+    el.innerHTML = badge + '<div class="set-card-dot"></div><div class="set-card-title">' + s.title + '</div><div class="set-card-sub">' + s.sub + '</div>';
+    el.addEventListener('click', function(){
       activeSet = activeSet === s.id ? null : s.id;
       activeOpt = null;
       document.getElementById('hintText').textContent = activeSet ? 'Now pick a session.' : 'Select an equipment zone above.';
@@ -379,7 +541,7 @@ function renderSets() {
   });
 }
 
-function renderOpts() {
+function renderOpts(){
   var row = document.getElementById('optsRow');
   row.innerHTML = '';
   var set = activeSet ? DATA.find(function(s){ return s.id === activeSet; }) : null;
@@ -401,18 +563,16 @@ function renderOpts() {
   }
 }
 
-function renderPanel() {
+function renderPanel(){
   var panel = document.getElementById('panel');
   if (activeSet === null || activeOpt === null) { panel.innerHTML = ''; return; }
   var set = DATA.find(function(s){ return s.id === activeSet; });
   var opt = set.opts[activeOpt];
 
   var wuHTML = WU.map(function(w){ return '<span class="wu-pill">' + w + '</span>'; }).join('');
-
   var sHTML = opt.strength.map(function(e) {
     return '<div class="ex-row"><span class="ex-group-pill">' + e.group + '</span><div class="ex-body"><div class="ex-name">' + e.name + '</div><div class="ex-det">' + e.det + '</div></div></div>';
   }).join('');
-
   var tagLabel = {h: 'movement', c: 'cardio'};
   var mHTML = opt.movement.map(function(e) {
     return '<div class="ex-row"><span class="ex-group-pill ' + e.tag + '">' + tagLabel[e.tag] + '</span><div class="ex-body"><div class="ex-name">' + e.name + '</div><div class="ex-det">' + e.det + '</div></div></div>';
@@ -422,25 +582,117 @@ function renderPanel() {
     '<div class="panel">' +
       '<div class="panel-header">' +
         '<div class="panel-title">' + set.title + ' · Option ' + opt.label + '</div>' +
-        '<div class="panel-meta">' + set.sub + ' · 60 mins · Set A</div>' +
-        '<div class="panel-tags">' +
-          '<span class="ptag accent">chest</span>' +
-          '<span class="ptag accent">back</span>' +
-          '<span class="ptag accent">arms</span>' +
-          '<span class="ptag accent">legs</span>' +
-        '</div>' +
+        '<div class="panel-meta">' + set.sub + ' · 60 mins</div>' +
+        '<div class="panel-tags"><span class="ptag accent">chest</span><span class="ptag accent">back</span><span class="ptag accent">arms</span><span class="ptag accent">legs</span></div>' +
       '</div>' +
-      '<div class="warmup">' +
-        '<div class="warmup-label">Warm-up · 15 mins</div>' +
-        '<div class="warmup-pills">' + wuHTML + '</div>' +
-      '</div>' +
-      '<div class="block-label">Strength block</div>' +
-      sHTML +
-      '<div class="block-label">Movement · ' + opt.moveType + '</div>' +
-      mHTML +
+      '<div class="warmup"><div class="warmup-label">Warm-up · 15 mins</div><div class="warmup-pills">' + wuHTML + '</div></div>' +
+      '<div class="block-label">Strength</div>' + sHTML +
+      '<div class="block-label">Movement · ' + opt.moveType + '</div>' + mHTML +
     '</div>';
 }
 
+// ===== PERSONALISED VIEW =====
+var GROUP_ORDER = ['chest','back','arms','legs'];
+
+function renderPersonalised(){
+  var c = document.getElementById('personalisedContent');
+  var allFilled = GROUP_ORDER.every(function(g){ return personalised[g] !== null; });
+
+  var slotsHTML = GROUP_ORDER.map(function(g){
+    var ex = personalised[g];
+    if(ex){
+      return '<div class="slot-row"><div class="slot-group filled">' + g + '</div><div class="slot-content"><div class="slot-name">' + ex.name + '</div><div class="slot-det">' + ex.det + '</div></div><div class="slot-remove" data-remove="' + g + '">&times;</div></div>';
+    }
+    return '<div class="slot-row"><div class="slot-group">' + g + '</div><div class="slot-content"><div class="slot-empty">Pick from All Exercises &rarr;</div></div></div>';
+  }).join('');
+
+  c.innerHTML =
+    '<div class="panel">' +
+      '<div class="block-label" style="padding-top:14px;">Your session</div>' +
+      slotsHTML +
+    '</div>' +
+    (allFilled ? '<div class="hint" style="text-align:center;padding-top:14px;">Session complete · all 4 groups selected</div>' : '<div class="hint" style="text-align:center;padding-top:14px;">' + (4 - GROUP_ORDER.filter(function(g){return personalised[g];}).length) + ' slot(s) remaining</div>');
+
+  c.querySelectorAll('[data-remove]').forEach(function(el){
+    el.addEventListener('click', function(){
+      personalised[el.dataset.remove] = null;
+      renderPersonalised();
+    });
+  });
+}
+
+// ===== ALL EXERCISES VIEW =====
+var EQUIP_LIST = ['all','barbell','cable','kettlebell','dumbbell'];
+var GROUP_LIST = ['all','chest','back','arms','legs'];
+
+function renderLibrary(){
+  var eqRow = document.getElementById('equipFilterRow');
+  eqRow.innerHTML = EQUIP_LIST.map(function(e){
+    return '<div class="filter-chip' + (libEquipFilter===e?' active':'') + '" data-equip="' + e + '">' + (e==='all'?'All equipment':e) + '</div>';
+  }).join('');
+  eqRow.querySelectorAll('[data-equip]').forEach(function(el){
+    el.addEventListener('click', function(){ libEquipFilter = el.dataset.equip; renderLibrary(); });
+  });
+
+  var grRow = document.getElementById('groupFilterRow');
+  grRow.innerHTML = GROUP_LIST.map(function(g){
+    return '<div class="filter-chip' + (libGroupFilter===g?' active':'') + '" data-group="' + g + '">' + (g==='all'?'All muscles':g) + '</div>';
+  }).join('');
+  grRow.querySelectorAll('[data-group]').forEach(function(el){
+    el.addEventListener('click', function(){ libGroupFilter = el.dataset.group; renderLibrary(); });
+  });
+
+  var filtered = LIBRARY.filter(function(e){
+    return (libEquipFilter==='all' || e.equip===libEquipFilter) && (libGroupFilter==='all' || e.group===libGroupFilter);
+  });
+
+  // group by muscle group for display
+  var byGroup = {};
+  filtered.forEach(function(e){
+    if(!byGroup[e.group]) byGroup[e.group] = [];
+    byGroup[e.group].push(e);
+  });
+
+  var content = document.getElementById('libraryContent');
+  if(filtered.length === 0){
+    content.innerHTML = '<div class="empty-state"><div class="empty-state-title">No exercises match</div><div class="empty-state-sub">Try a different filter</div></div>';
+    return;
+  }
+
+  var html = '';
+  GROUP_ORDER.forEach(function(g){
+    if(!byGroup[g]) return;
+    html += '<div class="lib-section-title">' + g + '</div><div class="lib-group">';
+    byGroup[g].forEach(function(e, idx){
+      var isSelected = personalised[e.group] && personalised[e.group].name === e.name;
+      html += '<div class="ex-row selectable' + (isSelected?' checked':'') + (idx>0?'':'') + '" data-pick="' + e.name.replace(/"/g,'&quot;') + '" data-group="' + e.group + '">' +
+        '<div class="ex-check">&#10003;</div>' +
+        '<span class="ex-group-pill">' + e.equip + '</span>' +
+        '<div class="ex-body"><div class="ex-name">' + e.name + '</div><div class="ex-det">' + e.det + '</div></div>' +
+      '</div>';
+    });
+    html += '</div>';
+  });
+  content.innerHTML = html;
+
+  content.querySelectorAll('[data-pick]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var name = el.dataset.pick;
+      var group = el.dataset.group;
+      var ex = LIBRARY.find(function(e){ return e.name === name; });
+      if(personalised[group] && personalised[group].name === name){
+        personalised[group] = null;
+        showToast('Removed from Personalised');
+      } else {
+        personalised[group] = ex;
+        showToast(ex.name + ' added');
+      }
+      renderLibrary();
+    });
+  });
+}
+
+// ===== INIT =====
 renderSets(); renderOpts(); renderPanel();
 </script>
 </body>
